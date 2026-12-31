@@ -49,3 +49,10 @@ flutter analyze
 flutter test
 flutter run -d chrome
 ```
+
+## Endpoint REST Latihan (Tahap 1)
+- **URL:** `https://jsonplaceholder.typicode.com/posts?_limit=3`
+- **HTTP Method:** `GET`
+- **Status Code:** `200 OK`
+- **Resource:** `posts` (dipetakan ke model `courses` untuk latihan REST)
+- **Field JSON:** `userId`, `id`, `title`, `body`
