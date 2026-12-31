@@ -103,7 +103,7 @@ class _CourseListPageState extends State<CourseListPage> {
                     );
                   },
                   icon: const Icon(Icons.add),
-                  label: const Text('+ Tambah Course'),
+                  label: const Text('Tambah Course'),
                 ),
               ),
               const SizedBox(width: 8),
