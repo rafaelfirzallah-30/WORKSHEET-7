@@ -1,58 +1,42 @@
-# Course Explorer v2 — Worksheet 6
+# Course Data Manager — Worksheet 7
 
-Aplikasi Flutter terstruktur dengan **State Management (Provider / ChangeNotifier)** dan **Mobile Application Architecture** (Model → Service → Repository → Provider → UI).
+Pengembangan lanjutan dari **Course Explorer v2** (Pertemuan 6) menuju integrasi **RESTful API, Backend Service (Supabase), dan PostgreSQL CRUD**.
 
 ## Identitas Mahasiswa
 - **Nama:** Moch Rafael Firzallah
 - **NIM:** 2415051083
 - **Kelas:** PTI 5B
-- **Program Studi:** Pendidikan Teknik Informatika (Semester 5)
-- **Repository:** https://github.com/rafaelfirzallah-30/WORKSHEET-6.git
+- **Repository:** https://github.com/rafaelfirzallah-30/WORKSHEET-7.git
 
-## Alur Dependency & Data
-```text
-Presentation (screens/ & widgets/)
-        │  context.watch / context.select / context.read
-        ▼
-Provider / ViewModel (providers/course_provider.dart)
-        │  getCourses()
-        ▼
-Repository (repositories/course_repository.dart)
-        │  loadCourses()
-        ▼
-Service (services/course_service.dart)
-        │  rootBundle + jsonDecode + Course.fromJson
-        ▼
-Asset JSON (assets/data/student_data.json)
-```
+## Endpoint REST Latihan (Tahap 1–9)
+- **Base URL:** `https://jsonplaceholder.typicode.com`
+- **Sample GET:** `https://jsonplaceholder.typicode.com/posts?_limit=3` (`200 OK`)
+- **Resource:** `courses` (via `CourseApiService`)
+- **Field JSON:** `id`, `code`, `title`, `credits`, `status` (default `'planned'`)
 
-## Tanggung Jawab Setiap Folder (`lib/`)
-| Folder | Tanggung Jawab |
-|---|---|
-| `core/` | Konstanta identitas mahasiswa (`studentName`, `studentId`, `studentClass`). |
-| `models/` | Representasi data terketik (`Course`) beserta `Course.fromJson()` / `toJson()`. |
-| `services/` | Akses sumber data teknis (`rootBundle`, `jsonDecode`, simulasi error). |
-| `repositories/` | Abstraksi sumber data antara Provider dan Service agar mudah diganti API/DB. |
-| `providers/` | State holder (`CourseProvider extends ChangeNotifier`) untuk async state & shared favorites. |
-| `screens/` | Halaman utama (`HomePage`, `CoursesPage`, `FavoritesPage`, `CourseDetailPage`, `ProfilePage`, `ResponsiveShell`). |
-| `widgets/` | Komponen UI reusable (`CourseCard`, `StudentIdentityBanner`). |
-
-## Hasil Audit Arsitektur (Tahap 16)
-- `lib/screens/` dan `lib/widgets/`: **0** pemanggilan `rootBundle` atau `jsonDecode`.
-- `lib/services/`: **0** import widget UI (`package:flutter/material.dart`).
-- `lib/providers/`: **0** penyimpanan `BuildContext` sebagai state.
+## Backend Supabase (Tahap 10–16)
+- Schema & RLS policy praktikum tersedia di `supabase/schema.sql`.
+- Konfigurasi **tidak** menyimpan `service_role` key ataupun credential di source code.
+- Ganti data source aktif cukup di satu baris pada `lib/main.dart`:
+  - `CourseSupabaseService()` (default)
+  - `CourseApiService(AppConfig.apiBaseUrl)` (REST API)
 
 ## Cara Menjalankan
 ```bash
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d chrome
+
+# Dengan project Supabase Anda:
+flutter run -d chrome \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
 ```
 
-## Endpoint REST Latihan (Tahap 1)
-- **URL:** `https://jsonplaceholder.typicode.com/posts?_limit=3`
-- **HTTP Method:** `GET`
-- **Status Code:** `200 OK`
-- **Resource:** `posts` (dipetakan ke model `courses` untuk latihan REST)
-- **Field JSON:** `userId`, `id`, `title`, `body`
+## Arsitektur
+`Presentation (screens/ & widgets/) -> CourseProvider -> CourseRepository -> CourseDataSource (CourseApiService / CourseSupabaseService) -> REST API / Supabase PostgreSQL`
+
+## Security Checklist (Tahap 17)
+- Tidak ada `service_role` key, password, token rahasia, atau `.env` di repository.
+- Validasi UI (`CourseFormPage`) bukan pengganti validasi/authorization backend (RLS).
+- Guard `isSaving` mencegah submit ganda dan `context.mounted` diperiksa setelah `await`.
