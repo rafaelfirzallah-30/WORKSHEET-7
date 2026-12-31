@@ -1,38 +1,39 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'config/app_config.dart';
 import 'core/student_identity.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/responsive_shell.dart';
-import 'services/course_service.dart';
+import 'services/course_api_service.dart';
+import 'services/course_data_source.dart';
 
 void main() {
-  runApp(const CourseExplorerApp());
+  final CourseDataSource dataSource = CourseApiService(AppConfig.apiBaseUrl);
+  final repository = CourseRepository(dataSource);
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => CourseProvider(repository)..loadCourses(),
+      child: const CourseDataManagerApp(),
+    ),
+  );
 }
 
-class CourseExplorerApp extends StatelessWidget {
-  const CourseExplorerApp({
-    super.key,
-    this.initialIndex = 0,
-    this.autoLoad = true,
-  });
+class CourseDataManagerApp extends StatelessWidget {
+  const CourseDataManagerApp({super.key, this.initialIndex = 0});
 
   final int initialIndex;
-  final bool autoLoad;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => CourseProvider(CourseRepository(CourseService())),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Course Explorer v2 - $studentId',
-        theme: ThemeData(
-          colorSchemeSeed: const Color(0xFF1565C0),
-          useMaterial3: true,
-        ),
-        home: ResponsiveShell(initialIndex: initialIndex, autoLoad: autoLoad),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Course Data Manager - $studentId',
+      theme: ThemeData(
+        colorSchemeSeed: const Color(0xFF1565C0),
+        useMaterial3: true,
       ),
+      home: ResponsiveShell(initialIndex: initialIndex),
     );
   }
 }
