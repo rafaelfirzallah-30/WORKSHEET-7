@@ -1,0 +1,59 @@
+{
+  "student": {
+    "nim": "2415051083",
+    "name": "Moch Rafael Firzallah",
+    "class": "PTI 5B",
+    "program": "Pendidikan Teknik Informatika",
+    "semester": "Semester 5"
+  },
+  "courses": [
+    {
+      "code": "MOB01",
+      "title": "Git & GitHub",
+      "credits": 2,
+      "status": "done",
+      "category": "Version Control",
+      "description": "Dasar version control menggunakan Git, branching, commit bertahap, dan kolaborasi melalui GitHub."
+    },
+    {
+      "code": "MOB02",
+      "title": "Dart Fundamentals",
+      "credits": 2,
+      "status": "done",
+      "category": "Bahasa Pemrograman",
+      "description": "Tipe data, null safety, collection, fungsi, OOP, dan asynchronous programming di Dart."
+    },
+    {
+      "code": "MOB03",
+      "title": "Flutter UI Fundamentals",
+      "credits": 3,
+      "status": "done",
+      "category": "Antarmuka Pengguna",
+      "description": "Membangun antarmuka Flutter dengan widget dasar, layout Row/Column, ListView, dan JSON statik."
+    },
+    {
+      "code": "MOB04",
+      "title": "Responsive & Navigation",
+      "credits": 2,
+      "status": "done",
+      "category": "Routing & Navigasi",
+      "description": "MediaQuery, LayoutBuilder, breakpoint adaptif, Navigator push/pop, NavigationBar, dan NavigationRail."
+    },
+    {
+      "code": "MOB05",
+      "title": "State Management",
+      "credits": 3,
+      "status": "active",
+      "category": "Arsitektur State",
+      "description": "Pengelolaan shared state dengan ChangeNotifier, Provider, dan pemisahan arsitektur Model-Service-Repository."
+    },
+    {
+      "code": "MOB06",
+      "title": "Architecture & Async State",
+      "credits": 2,
+      "status": "active",
+      "category": "Mobile Architecture",
+      "description": "Separation of concerns, dependency direction, serta penanganan state Initial, Loading, Success, dan Error."
+    }
+  ]
+}
