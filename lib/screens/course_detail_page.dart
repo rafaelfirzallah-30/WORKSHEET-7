@@ -3,28 +3,68 @@ import 'package:provider/provider.dart';
 import '../core/student_identity.dart';
 import '../models/course.dart';
 import '../providers/course_provider.dart';
+import 'course_form_page.dart';
 
 class CourseDetailPage extends StatelessWidget {
   const CourseDetailPage({super.key, required this.course});
 
   final Course course;
 
+  Future<void> _confirmDelete(BuildContext context, Course current) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Hapus Course'),
+        content: Text('Yakin ingin menghapus "${current.title}" (${current.code})?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final err = await context.read<CourseProvider>().deleteCourse(current);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          err == null
+              ? 'Course ${current.code} berhasil dihapus.'
+              : 'Gagal menghapus: $err',
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    if (err == null) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isFavorite = context.watch<CourseProvider>().isFavorite(course.code);
+    final provider = context.watch<CourseProvider>();
+    final latest = provider.courses.firstWhere(
+      (c) => c.code == course.code,
+      orElse: () => course,
+    );
+    final isFavorite = provider.isFavorite(latest.code);
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${course.code} - Detail Course'),
+        title: Text('${latest.code} - Detail Course'),
         backgroundColor: scheme.primary,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             tooltip: isFavorite ? 'Hapus favorite' : 'Tambah favorite',
-            onPressed: () {
-              context.read<CourseProvider>().toggleFavorite(course.code);
-            },
+            onPressed: () =>
+                context.read<CourseProvider>().toggleFavorite(latest.code),
             icon: Icon(
               isFavorite ? Icons.favorite : Icons.favorite_border,
               color: isFavorite ? Colors.red.shade200 : Colors.white,
@@ -58,96 +98,47 @@ class CourseDetailPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                course.title,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                latest.title,
+                style:
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  Chip(
-                    avatar: const Icon(Icons.tag, size: 16),
-                    label: Text(course.code),
-                  ),
-                  Chip(
-                    avatar: const Icon(Icons.schedule, size: 16),
-                    label: Text('${course.credits} SKS'),
-                  ),
-                  Chip(
-                    avatar: const Icon(Icons.flag, size: 16),
-                    label: Text(course.status.toUpperCase()),
-                  ),
-                  Chip(
-                    avatar: const Icon(Icons.category, size: 16),
-                    label: Text(course.category),
-                  ),
+                  Chip(label: Text('ID: ${latest.id ?? "-"}')),
+                  Chip(label: Text(latest.code)),
+                  Chip(label: Text('${latest.credits} SKS')),
+                  Chip(label: Text(latest.status.toUpperCase())),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               const Text(
                 'Deskripsi Mata Kuliah',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              Text(
-                course.description,
-                style: const TextStyle(fontSize: 15, height: 1.5),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                color: isFavorite ? Colors.red.shade50 : Colors.grey.shade100,
-                child: ListTile(
-                  leading: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: isFavorite ? Colors.red : Colors.grey.shade700,
-                  ),
-                  title: Text(
-                    isFavorite
-                        ? 'Tersimpan di Favorites (Shared State)'
-                        : 'Belum disimpan di Favorites',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text(
-                    'Status ini sinkron langsung melalui CourseProvider.',
-                  ),
-                ),
-              ),
+              Text(latest.description, style: const TextStyle(height: 1.5)),
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: () {
-                  final provider = context.read<CourseProvider>();
-                  provider.toggleFavorite(course.code);
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          provider.isFavorite(course.code)
-                              ? '${course.code} ditambahkan ke favorites'
-                              : '${course.code} dihapus dari favorites',
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CourseFormPage(existing: latest),
+                    ),
+                  );
                 },
-                icon: Icon(
-                  isFavorite ? Icons.favorite_border : Icons.favorite,
-                ),
-                label: Text(
-                  isFavorite
-                      ? 'Hapus dari Favorites'
-                      : 'Simpan ke Favorites',
-                ),
+                icon: const Icon(Icons.edit),
+                label: const Text('Edit Course'),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Kembali'),
+                onPressed: () => _confirmDelete(context, latest),
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                label: const Text('Hapus Course',
+                    style: TextStyle(color: Colors.red)),
               ),
             ],
           ),

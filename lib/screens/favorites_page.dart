@@ -36,52 +36,31 @@ class FavoritesPage extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Single source of truth melalui CourseProvider. Perubahan di Courses atau Detail langsung tersinkron di sini.',
+            'Kunci favorites menggunakan code sehingga tetap sinkron setelah list di-refresh dari database.',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Expanded(
-            child: provider.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : favorites.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.favorite_border,
-                                size: 48, color: Colors.grey.shade400),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Belum ada course favorite.',
-                              style: TextStyle(fontWeight: FontWeight.w600),
+            child: favorites.isEmpty
+                ? const Center(child: Text('Belum ada course favorite.'))
+                : ListView.separated(
+                    itemCount: favorites.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final course = favorites[index];
+                      return CourseCard(
+                        course: course,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CourseDetailPage(course: course),
                             ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'Tekan ikon hati pada halaman Courses atau Detail.',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.separated(
-                        itemCount: favorites.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final course = favorites[index];
-                          return CourseCard(
-                            course: course,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      CourseDetailPage(course: course),
-                                ),
-                              );
-                            },
                           );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
